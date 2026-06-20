@@ -1,0 +1,65 @@
+// Prisma schema — relational (SQL) layer.
+// Dev uses SQLite (zero setup); switch `provider` to "postgresql" for Docker/prod.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  username  String     @unique
+  email     String     @unique
+  password  String
+  createdAt DateTime   @default(now())
+  questions Question[]
+  answers   Answer[]
+  votes     Vote[]
+}
+
+model Question {
+  id        Int        @id @default(autoincrement())
+  title     String
+  body      String
+  views     Int        @default(0)
+  authorId  Int
+  author    User       @relation(fields: [authorId], references: [id])
+  answers   Answer[]
+  tags      Tag[]      @relation("QuestionTags")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([createdAt])
+}
+
+model Answer {
+  id         Int      @id @default(autoincrement())
+  body       String
+  questionId Int
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  authorId   Int
+  author     User     @relation(fields: [authorId], references: [id])
+  votes      Vote[]
+  createdAt  DateTime @default(now())
+}
+
+model Tag {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  questions Question[] @relation("QuestionTags")
+}
+
+model Vote {
+  id       Int    @id @default(autoincrement())
+  value    Int    // +1 or -1
+  userId   Int
+  user     User   @relation(fields: [userId], references: [id])
+  answerId Int
+  answer   Answer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, answerId])
+}

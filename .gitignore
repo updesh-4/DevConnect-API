@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Env / secrets
+.env
+*.env
+!*.env.example
+
+# Database (SQLite dev)
+*.db
+*.db-journal
+prisma/dev.db*
+prisma/migrations/
+
+# Prisma generated client
+src/generated/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
